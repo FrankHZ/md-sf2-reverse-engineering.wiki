@@ -1,12 +1,12 @@
-## SF2 Wiki 试点
+## SF2 设计
 
-- [[Home]]
-- [[Design Documentation]]
-  - [[Map Exploration Contract]]
-  - [[Map3 Battle01 Readiness]]
+- [首页](https://github.com/FrankHZ/md-sf2-reverse-engineering/wiki/Home)
+- [L0–L3 设计地图](https://github.com/FrankHZ/md-sf2-reverse-engineering/wiki/Design-Documentation)
+- [L0 · 重制愿景](https://github.com/FrankHZ/md-sf2-reverse-engineering/wiki/Remake-Vision)
+- [L1 · 玩法总览](https://github.com/FrankHZ/md-sf2-reverse-engineering/wiki/Gameplay-Overview)
+- [L2 · 地图设计原则](https://github.com/FrankHZ/md-sf2-reverse-engineering/wiki/Map-Design-Principles)
+- [L3 · 地图探索](https://github.com/FrankHZ/md-sf2-reverse-engineering/wiki/Map-Exploration-Contract)
 
----
+[主仓中文设计索引](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/91088c36805469009d56fef99fa2ff9673412e61/docs/README.zh-CN.md)
 
-- [主仓](https://github.com/FrankHZ/md-sf2-reverse-engineering)
-- [Design 源目录](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/65d9aee70e3a6894fc9ac22e17b0fa97cc89ddc0/docs/design)
-- [文档索引](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/65d9aee70e3a6894fc9ac22e17b0fa97cc89ddc0/docs/README.md)
+> [主仓中文源页](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/91088c36805469009d56fef99fa2ff9673412e61/docs/README.zh-CN.md) · [91088c36](https://github.com/FrankHZ/md-sf2-reverse-engineering/commit/91088c36805469009d56fef99fa2ff9673412e61) · [反馈或纠错](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/new)
