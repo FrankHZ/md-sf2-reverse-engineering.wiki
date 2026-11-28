@@ -1,0 +1,135 @@
+# L2 · 战术战斗循环
+
+一场战斗把三个决定串在一起：这一步站到哪一格、站定后要执行什么具体行动，以及结算后留下怎样的血量、资源、状态与战局结果。
+
+阅读本文时，请始终区分三个不同的层级：
+
+- **整轮战斗回合（`round`）**：一次完整的敌我循环，覆盖场上所有有资格出手的单位。
+- **个人行动回合（`individual turn`）**：一轮中轮到某一个具体单位出手的那次机会。
+- **具体行动（`action`）**：该单位在自己回合里最终确认的操作（攻击、施法、使用物品、待机或搜索）。
+
+## 两个具体例子：站位代价与沉默施法
+
+1. **站平原还是站道路？**（条件推演示例，**推断**）
+   在 Battle02 中，假设普通难度、1 级初始小队：南侧巨鼠（Huge Rat）走到 `(10,13)` 时，装备短斧（Short Axe）、9 HP 的贾哈（Jaha）既可以踏上平原 `(11,13)`，也可以走到道路 `(10,12)` 攻击。两格普通命中都能打掉敌人 5 HP，但平原的地形防御会把巨鼠的普通伤害从 5 压到 4。万一贾哈挥空一次、在莎拉（Sarah）出手前挨了两下：站平原会剩 **1 HP**，莎拉赶来花 3 MP 施放治疗（HEAL）1 就能救回；站道路则直接倒下。敌人自然走位与真实目标仍为**未知**（巨鼠也可能转头打莎拉）。详见[Battle02 首次接敌](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/synthesis/analyses/battle02-first-contact.md)。
+2. **提前取消 vs 沉默下硬放法术**（原版受控实测，**已确认**）
+   在沉默（SILENCE）状态下，携带 20 MP 的施法者如果**确认施放**耗费 2 MP、且受沉默影响的烈焰（BLAZE）1，结果并不会像“确认前取消”那样退回 MP：系统仍会在结算时扣掉 2 MP（`20 → 18`），但不造成伤害也不给经验。而在同一沉默状态下，未标受沉默影响的吸魔（SPOIT）仍能正常发动——沉默检查的是法术自身属性，而不是一刀切封禁所有魔法。详见[沉默扣费顺序（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/contracts/battle/spell-resolution.md#confirmed-silence-cast-gate-and-cost-order)。
+
+## 进入战斗与排定出手顺序
+
+### 全新开战与中断恢复走两条路
+
+全新进入战斗会清零战斗计时，依次运行战前剧情（若满足条件）、清零区域标记、为合格的存活出战队员回满 HP/MP 并刷新属性（普通倒下队员不会被自动复活，仅彼得（Peter）与 Lemon 有原版例外）、布阵并加载战场。
+
+从原版战斗中断（Suspend）恢复则保留已保存的计时并直接接回保存时的出手队列，不会重跑开场回血和重新布阵。原版跨断电的中断读档持久性仍为**未知**；重制版在己方稳定移动阶段支持普通战斗存档与冷启动继续，详见[战斗存档边界（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/remake/docs/application/battle-save-and-continue.md)。
+
+### 每轮回合的激活、刷怪与排序
+
+每一整轮战斗回合开始时，系统先激活满足条件的敌人、执行触发区脚本、检查隐藏或重生敌人，再排定本轮出手顺序：
+
+- **在场、已激活与排入队列是三件事**：已在场的存活敌人即使还没激活，也会进入出手顺序，轮到时按待命路线处理。
+- **刷怪被挡会失败**：隐藏或重生敌人的出生格若被任何己方或敌方坐标占用（甚至包括已倒下单位或自身残留坐标），本次刷怪会被拒绝，该单位保持未出场且最大 HP 为 0，能否再刷仍取决于刷怪模式与区域标记。自然游玩中此类拒绝的发生情况仍为**未知**。
+- **出手顺序**：只有已出场且存活的单位进入队列。系统以当前敏捷为基数加上有序随机扰动排序（同值保持原顺序），敏捷高位标记还能安排本轮第二次出手。因此面板敏捷更高，并不保证一定先动。
+
+### 谁来控制当前行动单位
+
+轮到前已经倒下的单位会被直接跳过。存活单位的**阵营归属与控制权是分开的**：己方角色可能因自动战斗、AI 控制标记或混乱（MUDDLE）交给 AI；调试/特殊开关也能把敌人交给玩家。
+
+- **混乱 1 与混乱 2 不同**：混乱 1 仅把控制权交给 AI；只有带 2 级混淆标记时，才会启用倒戈选目标规则（且仍受同阵营保护与自伤判定限制）。
+- **催眠、眩晕与待机**：催眠（SLEEP）、眩晕（STUN）和主动待机都会消耗这次个人行动回合、不播战斗演出，但仍会照常进入回合后结算。
+
+## 移动、目标、取消与 AI 决策
+
+移动按当前移动力（MOV）和地形消耗表计算可达范围，并受地形和占格阻挡；攻击与法术射程则是另一套判定（多为曼哈顿环形范围，但群体治疗 AURA 4 与 SHINE 覆盖整方，Burst Rock 覆盖双方且排除中心格）。走得到某一格，不代表武器或法术就够得到目标。
+
+### 玩家选择、取消与提交
+
+轮到玩家控制时，先试走落脚点，再在攻击、魔法、物品、待机／搜索之间选择：
+
+- **确认前取消不花代价**（不消耗 MP、物品或本次出手；选攻击但没有合法目标时，也不会凭空造出目标），但不同层级的回退步幅不同：
+  - **原版外层取消**：从原版外层行动菱形菜单取消（返回 `-1`）会退回本回合起点并重算移动范围；完整嵌套菜单的回退细节与按键时序仍为**未知**。
+  - **重制版分层返回**：从目标选择返回（Target Back）回到原先选中的命令或法术／物品行（魔法／物品菜单返回则回到主菜单）；在主菜单按返回（Main Back）会停在当前仍合法的预览落点继续重选移动，且移动范围仍按本回合起点计算（仅当刚换装导致该落点超出当前 MOV 时才退回起点）；之后再执行一次新的取消移动（Movement Cancel）才会撤回移动并进入自由检视。详见[主菜单返回与重选移动（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/remake/docs/godot/battle-ui-composition.md#main-back-and-movement-reselection)。
+- **待机是已提交行动**：选待机会真正用掉这一次个人行动回合，并照常触发回合后状态与胜负检查。
+- **战场搜索**：遇到陷阱箱会触发陷阱流程；普通拾取成功后自动结束本次行动（待机）；背包全满则合上宝箱退回菜单。
+
+### AI 先尝试命令，再从可行行动中选择
+
+由 AI 控制的己方单位使用指令集 6，敌人按各自指令集顺序尝试，直到第一条可行命令成功；未激活的敌人走待命逻辑。
+
+- **资源与条件门槛**：AI 施放治疗需要有可用法术和足够 MP（治疗 HEAL 至少 3 MP、群体治疗 AURA 至少 7 MP），并找到生命值不高于三分之二的存活友方，否则才尝试回血道具。
+- **估分不等于最终伤害**：AI 用简化估分（攻防/地形或法术威力/抗性）挑选落点和目标，实际效果仍按正式战斗规则结算；AI 选择待机时也可能先移动一段距离。
+
+## 确认行动后能改变什么
+
+### 物理交战
+
+先判定闪避（闪避则直接跳过伤害），再综合当前攻防、地形防御加成与对空加成计算伤害，并按条件结算会心一击（暴击）与向下浮动，HP 最低截断为 0。一击致命会直接跳过后续效果；二连击和反击各有独立条件（反击还会受射程、催眠、眩晕、同阵营及特殊敌人规则排除）。
+
+### 魔法、治疗与辅助
+
+伤害法术结合法术威力、抗性、转职加成、会心、浮动以及召唤术的分摊规则结算。注意抗性档位 3 对伤害法术是**弱点**，对状态法术却是**免疫**。治疗类法术以缺失 HP 为上限，不能复活已倒下的队员。
+
+不同状态与辅助法术各有规则，**不是一套统一倒计时**：
+
+- **迟缓（SLOW）与强化（BOOST）**把计数更新和属性刷新分开结算：重施失败时计数可能已改写，但当下仍沿用旧的有效属性，直到下次刷新为止（重制版在战斗 Continue 中保留了这项差别；原版迟缓 2 的自然重施寿命与带未刷新状态读档行为仍为**未知**）。
+- **催眠（SLEEP）、混乱（MUDDLE）、沉默（SILENCE）、封魔（DISPEL）、解毒（DETOX）与摄魂（DESOUL）**各自有独立的抗性、目标与解除规则。
+
+### 战斗中的恢复物品
+
+持有、装备与使用是三件不同的事：战斗中使用物品相当于免 MP 发动绑定法术。普通消耗品一经确认即消耗；可损坏的装备在己方使用后可能损坏，已损坏的再次使用会被彻底毁坏。
+
+- **治愈之水（Healing Water）**可给自身或相邻一格存活友方补满 HP（不含中立单位）；**妖精之泪（Fairy Tear）**范围相同，最多恢复 20 MP；**治愈之雨（Healing Rain）**以使用者为中心，按槽位顺序给在场存活己方补满 HP。
+- 只要有效确认，即使实际回复量为 0 也会消耗该物品；确认前取消则保留。原版这三件物品的完整自然操作与挂起恢复仍为**未知**；重制版已在截至 Battle26 的范围内支持。参阅[恢复物品设计（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/remake/docs/domain/recovery-items-design.md)。
+- **转交、装备与丢弃**：已装备的诅咒物品禁止转交、交换和丢弃；成功转交会结束本次行动（待机）；丢弃珍稀物品会尝试送入商店特卖。
+
+## 行动结算、回合后状态与战局结果
+
+行动确认后，引擎先计算效果与奖励，再把 HP、MP、状态、经验和掉落依次写回持久状态（部分计算会先读临时 HP 再恢复基准值，并非所有变化都等到演出播完才生效）。经验、金币和物品掉落分轨结算：Battle01 的经验减半不会让金币减半；升级提高 HP/MP 上限时也不会顺带补满当前血蓝；背包满时珍稀掉落转入特卖、普通掉落直接丢失，不会回滚击杀。
+
+每次行动后，战斗控制器严格按四步收尾：
+
+1. 运行倒下单位钩子、清理阵亡者并统计双方存活人数；
+2. 若战斗未结束，结算当前行动者的**回合后效果**；
+3. 再次清理新阵亡者并重算人数（不再重复跑倒下钩子）；
+4. 若仍未分胜负，推进到队列中的下一名单位，队列走完则开启新的一轮回合。
+
+**各类回合后状态机制并不统一**：迟缓（SLOW）、强攻（ATTACK）与强化（BOOST）在观察步骤中按确定计数递减；混乱（MUDDLE）与沉默（SILENCE）按各自的随机规则到期或递减；催眠（SLEEP）按独立随机规则苏醒或继续；中毒掉血与装备回合回复（如神圣之杖 Holy Staff、生命戒指 Life Ring）也按各自顺序结算。
+
+**败北优先于胜利**：鲍伊（Bowie）HP 归零会强制己方计零，且先判败北再判胜利——即使同一次行动打倒了最后一个敌人，只要鲍伊同时倒下仍判战败。
+
+### 胜利、败北与获准撤退留下不同状态
+
+| 结果 | 留下的状态变化 | 不会自动发生的事 |
+| --- | --- | --- |
+| **胜利** | 为合格队友回血回蓝，运行战后剧情，清除本战解锁并记录完成。 | 首领清场战无需逐个击杀小兵；回到大地图不等于自动存档。 |
+| **普通败北** | 恢复鲍伊 HP，金币向下取整减半，返回当前撤退城镇。 | 不会复活其他倒下同伴，不记胜利（Battle04 特殊败北先扣败北代价，再推进剧情）。 |
+| **获准撤退**（撤离 EGRESS 或天使之翼 Angel Wing） | 消耗对应 MP 或物品，返回撤退城镇，保住金币。 | 不记胜利；取消、MP 不足或无合法目标都不会触发撤退。 |
+
+## 特殊遭遇如何改写通用循环
+
+以下五场代表性战斗说明原版如何在不推翻通用循环的前提下，分别改写武器门槛、阵营转换、特殊 AI、限时重玩与战后去向：
+
+- **塔罗斯（Taros / Battle18）**：进入战斗只查解锁，但真正交手时，只有**鲍伊亲自装备阿喀琉斯之剑（Achilles Sword）发动普通攻击**才能通过原版伤害门槛；仅仅背在包里或换队友拿剑都会无效。首胜赠送车队（Caravan），实际登车是另一回事；塔罗斯之剑掉落有独立的随机概率与背包检查。详见[塔罗斯与车队示例](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/synthesis/themes/story-progression.md#完整示例taros-与-caravan)。
+- **贾罗（Jaro / Battle32）**：踏入指定区域会触发叛离，把敌方贾罗转为**由 AI 控制的己方单位**（满 12 人也会强行加入出战），沿用他自己的己方血量与属性；标记在剧情前写入，中途打断可能无法重来。首胜后才正式入队、解除 AI 控制并放入后备。
+- **棱镜花（Prism Flowers / Battle36）**：花朵在普通 AI 前先检查正交直线射线，只要有己方站在射线上就会发射激光，而真正结算时会击中**射线上敌我双方所有单位**（固定 12–16 点伤害，无视攻防、地形与 MP）。本战首领目标是 Executioner，打光八朵花本身不直接判胜。
+- **Fairy Woods（Battle44）**：从 Elven Village 东门进入的可选限时试炼，包含隐藏怪与重生怪。击倒首领冒泡软泥怪（Bubbling Ooze）可直接清场过关，无需清完未刷出的怪；用时严格更快才在内存中刷新纪录（不自动存盘），赛后清除完成标记方便再次挑战，且允许普通战斗中断（Suspend）。
+- **隐藏战 Battle0**：通关字幕后由 EndGame 进入。泽翁（Zeon）倒下不会清场，场上有剩余敌人战斗就继续；战斗中断在此被拒绝；无论胜利、败北还是撤退，结束后都会直接软复位（复位后的持久状态仍为**未知**）。
+
+## 依据与边界
+
+- **原版 vs 重制**：本文规则以原版静态与受控观察为基础，完整自然通关、全部硬件时序与原版断电读档仍为**未知**。重制版在此之上采纳了有限音乐时钟（可能改变整局随机序列）、战斗检视与战场地图、可调战斗速度、按住加速以及己方移动阶段战斗存档等现代化改进；当前实际可玩范围见[重制能力状态（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/remake/docs/capability-status.md#campaign-feature-trace)。
+- **权威英文来源**：[Tactical Battle Loop（英文规范源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/synthesis/themes/tactical-battle-loop.md) · [战斗生命周期](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/contracts/battle/battle-control-lifecycle.md) · [战场寻路](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/contracts/battle/battlefield-navigation.md) · [AI 选择](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/contracts/battle/battle-ai-decision.md) · [行动结算](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/contracts/battle/battle-action-construction.md) · [物理交战](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/contracts/battle/combat-resolution.md) · [法术结算](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/contracts/battle/spell-resolution.md)。
+
+### 兼容锚点（供既有规则链接跳转）
+
+#### 进入战斗与选择单次行动
+
+见上方[进入战斗与排定出手顺序](#进入战斗与排定出手顺序)。
+
+#### 行动提交、构建与回放
+
+见上方[行动结算、回合后状态与战局结果](#行动结算回合后状态与战局结果)。
+
+---
+
+> [主仓中文源页](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/synthesis/themes/tactical-battle-loop.md) · [英文规范源 · English source](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/synthesis/themes/tactical-battle-loop.md) · 源码提交 [b52bfdad89a651638ac19ef5d0c37118458faac9](https://github.com/FrankHZ/md-sf2-reverse-engineering/commit/b52bfdad89a651638ac19ef5d0c37118458faac9) · [反馈或纠错](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/new)
