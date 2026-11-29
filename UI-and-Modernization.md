@@ -1,6 +1,6 @@
 # L2 · 界面、交互与现代化体验
 
-本页面向玩家、策划与评审，从实际操作视角说明重制版的界面信息排布、不同场景下的焦点与返回规则、已落地的现代化体验与仍在提议中的功能，以及当前仍开放的画面与流程边界。关于原版/高清画质回退与三路音量调节，请参阅[音画体验与双画质模式](https://github.com/FrankHZ/md-sf2-reverse-engineering/wiki/Art-and-Audio)；完整默认按键表与上手步骤见[玩家与操作指南](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/remake/docs/player-guide.zh-CN.md)。
+本页面向玩家、策划与评审，从实际操作视角说明重制版的界面信息排布、不同场景下的焦点与返回规则、已落地的现代化体验与仍在提议中的功能，以及当前仍开放的画面与流程边界。关于原版/高清画质回退与三路音量调节，请参阅[音画体验与双画质模式](https://github.com/FrankHZ/md-sf2-reverse-engineering/wiki/Art-and-Audio)；完整默认按键表与上手步骤见[玩家与操作指南](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/remake/docs/player-guide.zh-CN.md)。
 
 ## 1. 设计方向与当前可玩范围
 
@@ -73,26 +73,26 @@
 ## 5. 依据与边界（给维护者与协作者）
 
 - **现代化与界面技术来源：**
-  [现代化设计与提案边界（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/remake/docs/godot/modernization-design.md) ·
-  [共享视觉语言（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/remake/docs/godot/ui-design-language.md) ·
-  [界面场景评审（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/remake/docs/godot/ui-scene-review.md) ·
-  [系统菜单、设置与存档界面（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/remake/docs/godot/host-ui.md) ·
-  [探索与商店界面（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/remake/docs/godot/field-and-shop.md) ·
-  [战斗界面组织（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/remake/docs/godot/battle-ui-composition.md) ·
-  [输入改键与优先级（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/remake/docs/godot/input-remapping.md) ·
-  [航前文字目标指引（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/remake/docs/godot/objective-guidance.md) ·
-  [剧情段落跳过设计（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/remake/docs/application/dialogue-skip-design.md) ·
-  [玩家与操作指南](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/remake/docs/player-guide.zh-CN.md)。
+  [现代化设计与提案边界（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/remake/docs/godot/modernization-design.md) ·
+  [共享视觉语言（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/remake/docs/godot/ui-design-language.md) ·
+  [界面场景评审（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/remake/docs/godot/ui-scene-review.md) ·
+  [系统菜单、设置与存档界面（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/remake/docs/godot/host-ui.md) ·
+  [探索与商店界面（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/remake/docs/godot/field-and-shop.md) ·
+  [战斗界面组织（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/remake/docs/godot/battle-ui-composition.md) ·
+  [输入改键与优先级（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/remake/docs/godot/input-remapping.md) ·
+  [航前文字目标指引（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/remake/docs/godot/objective-guidance.md) ·
+  [剧情段落跳过设计（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/remake/docs/application/dialogue-skip-design.md) ·
+  [玩家与操作指南](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/remake/docs/player-guide.zh-CN.md)。
 - **相邻 L2 主题入口：**
   [音画体验与双画质模式](https://github.com/FrankHZ/md-sf2-reverse-engineering/wiki/Art-and-Audio) ·
   [现代引擎、内容协作与调试支持](https://github.com/FrankHZ/md-sf2-reverse-engineering/wiki/Engine-Content-and-Debug)。
-- **原版机制契约（与重制现代化分立）：**
-  [输入系统](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/zh-CN/contracts/interface/input-system.md) ·
-  [对话系统](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/zh-CN/contracts/interface/dialogue-system.md) ·
-  [服务交互](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/zh-CN/contracts/party/service-interactions.md) ·
-  [存档规则](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/zh-CN/contracts/system/save-system.md)。
-- **证据与发布边界：** 原版事实与已接受的重制现代化选择保持分立（[三层证据边界（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/documentation-roadmap.md#three-layer-boundary)）。共享机制或有限样例的受控观察不代表全战役每个角落都已实测；人工易用性与视觉满意度（含渡海镜头与节奏）、原机精确硬件时序以及实体手柄驱动表现仍为**未知**。本入口的权威源维护于主仓（`#2386`），Wiki 副本经独立评审后的发布流程同步。返回[重制设计地图](https://github.com/FrankHZ/md-sf2-reverse-engineering/wiki/Design-Documentation)，或对照[英文规范源](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/synthesis/themes/ui-and-modernization.md)。
+- **原版机制契约（英文源，与重制现代化分立）：**
+  [输入系统（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/docs/design/contracts/interface/input-system.md) ·
+  [对话系统（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/docs/design/contracts/interface/dialogue-system.md) ·
+  [服务交互（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/docs/design/contracts/party/service-interactions.md) ·
+  [存档规则（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/docs/design/contracts/system/save-system.md)。
+- **证据与发布边界：** 原版事实与已接受的重制现代化选择保持分立（[三层证据边界（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/docs/design/documentation-roadmap.md#three-layer-boundary)）。共享机制或有限样例的受控观察不代表全战役每个角落都已实测；人工易用性与视觉满意度（含渡海镜头与节奏）、原机精确硬件时序以及实体手柄驱动表现仍为**未知**。本入口的权威源维护于主仓（`#2386`），Wiki 副本经独立评审后的发布流程同步。返回[重制设计地图](https://github.com/FrankHZ/md-sf2-reverse-engineering/wiki/Design-Documentation)，或对照[英文规范源](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/docs/design/synthesis/themes/ui-and-modernization.md)。
 
 ---
 
-> [主仓中文源页](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/zh-CN/synthesis/themes/ui-and-modernization.md) · [英文规范源 · English source](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/synthesis/themes/ui-and-modernization.md) · 源码提交 [26fd8db490a15ef8566e9475902646627deeb5b4](https://github.com/FrankHZ/md-sf2-reverse-engineering/commit/26fd8db490a15ef8566e9475902646627deeb5b4) · [反馈或纠错](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/new)
+> [主仓中文源页](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/docs/design/zh-CN/synthesis/themes/ui-and-modernization.md) · [英文规范源 · English source](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5/docs/design/synthesis/themes/ui-and-modernization.md) · 源码提交 [d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5](https://github.com/FrankHZ/md-sf2-reverse-engineering/commit/d5e5a0cf5247c09d26361d4ba6a61a6bbdae34e5) · [反馈或纠错](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/new)
