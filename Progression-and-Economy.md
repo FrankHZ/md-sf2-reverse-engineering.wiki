@@ -28,7 +28,7 @@
 - **普通转职免费**；**特殊转职**会自动检索全军团携带栏里是否有对应转职道具（不要求由转职者本人携带），只有最终确认才会从实际持有者背包扣除。
 - 拒绝特殊转职会退回询问普通转职；转职为召唤师（SORC）时还有一次覆盖法术书的确认，拒绝则保留道具和原法术书。
 - 转职成功后变为新职业、**等级 1、EXP 0**，保留已成长属性与当前 HP/MP，并按新职业与已装备物品刷新属性；召唤师（SORC）法术书换为达奥（DAO）1，武僧（MMNK）与忍者（NINJ）会卸下武器但保留在背包中。
-- 原版完整转职数值结算与断电 SRAM 保留仍为**未知**；重制版在探索、战斗、返回与存档间完整保留当前职业，详见[教堂转职设计（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/remake/docs/application/church-promotion-design.md)。
+- 原版完整转职数值结算与断电 SRAM 保留仍为**未知**；重制版在探索、战斗、返回与存档间完整保留当前职业，详见[教堂转职设计（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/remake/docs/application/church-promotion-design.md)。
 
 ### 携带与装备是两回事
 
@@ -53,7 +53,7 @@
 - **鲍伊（Bowie）升级不回血**：1 级、99 EXP 时获得 24 点经验，跨过 100 门槛后升至 2 级、余 23 EXP；HP 上限升至 14，但当前 HP/MP 仍停在 `12/8`，临时战斗增益也被刷新后的属性取代。
 - **斯莱德（Slade）带装备升级与触顶**：盗贼（THIF）39 级升 40 级时，基础攻击从 45 涨到 47，配合已装备的短刀（Short Knife，+5）刷新后总攻击为 **52**；HP 上限从 42 升至 44，但当前 HP 仍只有 **7**——他依然重伤，需要另行治疗。达到 40 级上限后（未转职上限 40，转职职业上限 99），再攒满 100 EXP 仍会扣掉 100 点但不再升级。
 
-以上为彼此独立的原版受控实测案例，不是连续自然游玩记录，也不代表“40 级才是最佳转职时机”。
+以上为彼此独立的原版受控实测案例，不是连续自然游玩记录，也不代表“40 级才是最佳转职时机”。完整的整数经验档位、属性刷新顺序与手算示例见[核心战斗数值与成长速查](https://github.com/FrankHZ/md-sf2-reverse-engineering/wiki/Battle-Numbers#5-行动经验等级差档位阈值与升级刷新)。
 
 ## 金币与物品经济边界
 
@@ -69,7 +69,7 @@
 
 ### 满包时会发生什么？不同来源规则不同
 
-击败敌人按 103 条敌人奖励表获得对应金币；全队累计金币在入账时封顶于 **9,999,999**（详见[金币累加与上限（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/research/battle/runtime-rng-and-battle-math.md#confirmed-gold-addition-and-cap-boundaries)）。敌人掉落共 30 条记录（仅 3 把首领武器需要 `1/32` 随机抽中）。当全队背包都满时，不同来源的兜底策略截然不同：
+击败敌人按 103 条敌人奖励表获得对应金币；全队累计金币在入账时封顶于 **9,999,999**（详见[金币累加与上限（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/research/battle/runtime-rng-and-battle-math.md#confirmed-gold-addition-and-cap-boundaries)）。敌人掉落共 30 条记录（仅 3 把首领武器需要 `1/32` 随机抽中）。当全队背包都满时，不同来源的兜底策略截然不同：
 
 - **战斗敌人掉落**：先记一次性掉落标记并移除敌人持有物再分发；全满时，**珍稀物品**转入商店特卖，**普通物品直接丢失**，无法重试。
 - **普通地图搜索**：先尝试给队长，再依次找其他已加入队员；全满时宝箱合上或拾取物留在原地，腾出空位可以再来拿。
@@ -103,9 +103,9 @@
 
 ## 依据与边界
 
-- **返回不等于存档**：逛完商店、教堂、铁匠或打完战斗只改变了当前内存状态，不会自动写盘。原版 4,016 字节存档域虽包含队友、物品、金币、剧情标记（含 F80）与秘银订单，但跨断电全流程持久性仍为**未知**；重制版场地与战斗存档见[场地存档边界（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/remake/docs/application/opening-session-lifecycle.md)与[战斗存档边界（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/remake/docs/application/battle-save-and-continue.md)。
+- **返回不等于存档**：逛完商店、教堂、铁匠或打完战斗只改变了当前内存状态，不会自动写盘。原版 4,016 字节存档域虽包含队友、物品、金币、剧情标记（含 F80）与秘银订单，但跨断电全流程持久性仍为**未知**；重制版场地与战斗存档见[场地存档边界（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/remake/docs/application/opening-session-lifecycle.md)与[战斗存档边界（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/remake/docs/application/battle-save-and-continue.md)。
 - **不做强度榜或平衡预设**：本文说明机制与代价，不预设“最佳转职时机”“最强阵容”或原版难度曲线。
-- **权威英文来源**：[Progression and Economy（英文规范源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/synthesis/themes/progression-and-economy.md) · [名册](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/contracts/party/party-roster-state.md) · [升级](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/contracts/party/level-up.md) · [法术书](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/contracts/party/spellbook-state.md) · [服务交互](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/contracts/party/service-interactions.md) · [车队与特卖](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/contracts/party/caravan-and-deals-state.md) · [存档规则](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/contracts/system/save-system.md)。
+- **权威英文来源**：[Progression and Economy（英文规范源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/synthesis/themes/progression-and-economy.md) · [战斗数值与成长速查](https://github.com/FrankHZ/md-sf2-reverse-engineering/wiki/Battle-Numbers) · [名册](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/zh-CN/contracts/party/party-roster-state.md) · [升级](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/zh-CN/contracts/party/level-up.md) · [法术书](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/zh-CN/contracts/party/spellbook-state.md) · [服务交互](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/zh-CN/contracts/party/service-interactions.md) · [车队与特卖](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/zh-CN/contracts/party/caravan-and-deals-state.md) · [存档规则](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/zh-CN/contracts/system/save-system.md)。
 
 ### 兼容锚点（供既有规则链接跳转）
 
@@ -115,4 +115,4 @@
 
 ---
 
-> [主仓中文源页](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/zh-CN/synthesis/themes/progression-and-economy.md) · [英文规范源 · English source](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b52bfdad89a651638ac19ef5d0c37118458faac9/docs/design/synthesis/themes/progression-and-economy.md) · 源码提交 [b52bfdad89a651638ac19ef5d0c37118458faac9](https://github.com/FrankHZ/md-sf2-reverse-engineering/commit/b52bfdad89a651638ac19ef5d0c37118458faac9) · [反馈或纠错](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/new)
+> [主仓中文源页](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/zh-CN/synthesis/themes/progression-and-economy.md) · [英文规范源 · English source](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/26fd8db490a15ef8566e9475902646627deeb5b4/docs/design/synthesis/themes/progression-and-economy.md) · 源码提交 [26fd8db490a15ef8566e9475902646627deeb5b4](https://github.com/FrankHZ/md-sf2-reverse-engineering/commit/26fd8db490a15ef8566e9475902646627deeb5b4) · [反馈或纠错](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/new)
